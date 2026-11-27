@@ -16,9 +16,9 @@ async function api(path,body){
     case 'admin':
       return register.classes;
     case 'class': {
-      if(register.classes.some(c=>c.name===body.name))throw new Error('يوجد صف بهذا الاسم.');
+      if(register.classes.some(c=>c.name===body.name&&(c.period || 'day')===body.period))throw new Error('يوجد صف بهذا الاسم.');
       const id=crypto.randomUUID();
-      const classroom={id,code:id,name:body.name,students:[]};
+      const classroom={id,code:id,name:body.name,period:body.period,students:[]};
       register.classes.push(classroom);
       save();
       return classroom;
@@ -50,7 +50,7 @@ async function api(path,body){
       const {classes,records={}}=body;
       const validText=value=>typeof value==='string' && value.trim().length>0;
       if(!Array.isArray(classes)||!classes.length||classes.length>80||
-        classes.some(c=>!c||!validText(c.id)||!validText(c.name)||!Array.isArray(c.students)||
+        classes.some(c=>!c||!validText(c.id)||!validText(c.name)||(c.period!=null&&!['day','night'].includes(c.period))||!Array.isArray(c.students)||
           c.students.some(s=>!s||!validText(s.id)||!validText(s.name)||(s.phone!=null&&typeof s.phone!=='string')))){
         throw new Error('ملف الصفوف غير صالح.');
       }
@@ -58,15 +58,16 @@ async function api(path,body){
         Object.values(records).some(status=>status!=='present'&&status!=='absent')){
         throw new Error('سجلات الحضور في الملف غير صالحة.');
       }
+      const classKey=c=>JSON.stringify([c.period || 'day',c.name]);
       if(new Set(classes.map(c=>c.id)).size!==classes.length||
-        new Set(classes.map(c=>c.name)).size!==classes.length||
-        classes.some(c=>register.classes.some(saved=>saved.name===c.name&&saved.id!==c.id))){
+        new Set(classes.map(classKey)).size!==classes.length||
+        classes.some(c=>register.classes.some(saved=>classKey(saved)===classKey(c)&&saved.id!==c.id))){
         throw new Error('يتضمن الملف صفوفًا مكررة.');
       }
       for(const c of classes){
         const index=register.classes.findIndex(saved=>saved.id===c.id);
         const code=register.classes[index]?.code || c.id;
-        const classroom={id:c.id,name:c.name,code,students:c.students.map(({id,name,phone})=>({id,name,phone:phone||''}))};
+        const classroom={id:c.id,name:c.name,code,period:c.period || 'day',students:c.students.map(({id,name,phone})=>({id,name,phone:phone||''}))};
         if(index<0)register.classes.push(classroom);
         else register.classes[index]=classroom;
       }
