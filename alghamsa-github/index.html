@@ -14,7 +14,8 @@
 <main class="wrap">
 <section class="hero"><div><p class="eyebrow">نظام الحضور المدرسي</p><h1 id="heading">الحضور اليومي</h1><p id="subtitle">اختر الصف وسجّل حضور الطلاب لهذا اليوم.</p></div><label id="dateLabel" hidden>تاريخ الحضور<input type="date" id="date"></label></section>
 <p id="notice" class="notice">جاري فتح سجل الحضور…</p>
-<section id="dashboard" class="roster" hidden><h2>ابدأ بإضافة صف</h2><p>أو استورد السجل من المتصفح الذي استخدمته سابقًا.</p><button class="primary" id="firstClass">+ إضافة صف</button></section>
+<label id="periodLabel" class="period-filter" hidden>الفترة الدراسية <select id="period"><option value="day">النهاري</option><option value="night">الليلي</option></select></label>
+<section id="dashboard" class="roster" hidden><h2>لا توجد صفوف في هذه الفترة</h2><p>أو استورد السجل من المتصفح الذي استخدمته سابقًا.</p><button class="primary" id="firstClass">+ إضافة صف</button></section>
 <div id="layout" class="layout" hidden>
 <aside id="sidebar" hidden>
 <div class="asidehead"><h2>الصفوف</h2><button id="addClass" class="subtle">+ صف</button></div>
