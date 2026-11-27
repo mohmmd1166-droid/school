@@ -16,9 +16,9 @@ async function api(path,body){
     case 'admin':
       return register.classes;
     case 'class': {
-      if(register.classes.some(c=>c.name===body.name&&(c.period || 'day')===body.period))throw new Error('يوجد صف بهذا الاسم.');
+      if(register.classes.some(c=>c.name===body.name&&(c.period || 'day')==='day'))throw new Error('يوجد صف بهذا الاسم.');
       const id=crypto.randomUUID();
-      const classroom={id,code:id,name:body.name,period:body.period,students:[]};
+      const classroom={id,code:id,name:body.name,students:[]};
       register.classes.push(classroom);
       save();
       return classroom;

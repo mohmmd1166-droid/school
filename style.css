@@ -118,7 +118,27 @@ dialog{border:1px solid var(--border);border-radius:15px;width:min(460px,calc(10
   main.wrap { padding-bottom: env(safe-area-inset-bottom); }
 }
 
-.period-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; color: var(--ink); }
-.period-filter select, dialog select { font: inherit; font-size: 16px; min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid #bacbc4; color: var(--ink); background: #fff; }
-dialog select { display: block; width: 100%; margin-top: 6px; }
-@media print { .period-filter { display: none; } }
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    color: #f2f2f2;
+    background: #111;
+    --ink: #f2f2f2;
+    --muted: #c5c5c5;
+    --border: #4a4a4a;
+    --accent: #333;
+  }
+
+  [data-theme="dark"] :is(header, aside, .roster, .stat, dialog) { background: #1c1c1c; }
+  [data-theme="dark"] :is(dialog, .school-banner, .search input) { color: var(--ink); }
+  [data-theme="dark"] :is(.outline, .subtle, .classButton, .search, .avatar, .notice, .present, .absent, .hero input) {
+    background: #292929;
+    color: var(--ink);
+  }
+  [data-theme="dark"] :is(.hero, .logo, .whatsappLink, .toast) { background: #303030; color: #fff; }
+  [data-theme="dark"] .hero :is(p, .eyebrow, label) { color: #dedede; }
+  [data-theme="dark"] .row { border-color: var(--border); }
+  [data-theme="dark"] .classButton[aria-current="true"] { background: #3a3a3a; border-color: #aaa; }
+  [data-theme="dark"] .present[aria-pressed="true"] { background: #1d392a; color: #ceefda; }
+  [data-theme="dark"] .absent[aria-pressed="true"] { background: #472726; color: #ffd6d2; }
+}

@@ -6,7 +6,6 @@ const storageKey = 'madrasati-v1';
 const hash=new URLSearchParams(location.hash.slice(1));
 const adminToken=!hash.has('class');
 const classToken=hash.get('class');
-const period=byId('period');
 const data={classes:[]};
 let selected, rosterRequest=0;
 const setNotice=message=>{
@@ -74,7 +73,7 @@ function showQR(){
 }
 function render(){
   byId('heading').textContent=selected.name;
-  byId('subtitle').textContent=(selected.period==='night'?'الليلي':'النهاري')+' · سجّل الحضور والغياب لطلاب هذا الصف.';
+  byId('subtitle').textContent='سجّل الحضور والغياب لطلاب هذا الصف.';
   const list=byId('classList');
   list.replaceChildren(...data.classes.map(c=>{
     const b=button(c.name,'classButton',()=>selectClass(c));
@@ -198,16 +197,10 @@ function editStudent(existing){
 }
 byId('addClass').onclick=()=>{
   const name=field('اسم الصف',{required:true,maxLength:70,placeholder:'مثال: السابع / ب'});
-  const label=node('label','الفترة الدراسية');
-  const choice=period.cloneNode(true);
-  choice.removeAttribute('id');
-  choice.value=period.value;
-  label.append(choice);
-  openDialog('إضافة صف',[name.label,label],async()=>{
+  openDialog('إضافة صف',[name.label],async()=>{
     const trimmed=name.input.value.trim();
     if(!trimmed){tell('اكتب اسم الصف.');return false;}
-    const c=await api('class',{name:trimmed,period:choice.value});
-    period.value=c.period;
+    const c=await api('class',{name:trimmed});
     await refreshClasses(c.id);
   });
 };
@@ -234,10 +227,7 @@ function compareClasses(first,second){
   return gradeRank(first.name)-gradeRank(second.name) || classNames.compare(first.name,second.name);
 }
 async function refreshClasses(preferred){
-  const classes=await api('admin');
-  const preferredClass=classes.find(c=>c.id===preferred);
-  if(preferredClass)period.value=preferredClass.period || 'day';
-  data.classes=classes.filter(c=>(c.period || 'day')===period.value).sort(compareClasses);
+  data.classes=(await api('admin')).sort(compareClasses);
   if(!data.classes.length){
     rosterRequest++;
     selected=undefined;
@@ -252,7 +242,6 @@ async function refreshClasses(preferred){
   selected=data.classes.find(c=>c.id===preferred)||data.classes[0];
   await loadRoster();
 }
-period.onchange=()=>refreshClasses().catch(error=>tell(error.message));
 byId('firstClass').onclick=byId('addClass').onclick;
 byId('import').onclick=()=>{
   const {label,input}=field('ملف سجل الحضور (JSON)',{type:'file',accept:'.json,application/json'});
@@ -277,7 +266,6 @@ async function start(){
   try{
     if(adminToken){
       await refreshClasses();
-      byId('periodLabel').hidden=false;
       side.hidden=false;
       byId('classes').hidden=false;
       byId('addStudent').hidden=false;
